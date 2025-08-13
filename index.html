@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - Smart Task Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://use.typekit.net/yjp3aho.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: "sofia-pro", sans-serif; }
+    
+    /* 3D Effects and Animations */
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .card-3d:hover {
+      transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    
+    .glass-effect {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .task-item {
+      transition: all 0.3s ease;
+      transform: translateZ(0);
+    }
+    
+    .task-item:hover {
+      transform: translateZ(10px) scale(1.02);
+    }
+    
+    .priority-high { border-left: 4px solid #ef4444; }
+    .priority-medium { border-left: 4px solid #f59e0b; }
+    .priority-low { border-left: 4px solid #10b981; }
+    
+    /* Custom scrollbar */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'sofia': ['sofia-pro', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+  <!-- Navigation -->
+  <nav data-id="main-nav" class="fixed top-0 w-full z-50 glass-effect">
+    <div class="container mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <div data-id="logo" class="flex items-center space-x-2">
+          <i data-lucide="check-circle" class="w-8 h-8 text-blue-400"></i>
+          <span class="text-2xl font-bold">TaskFlow</span>
+        </div>
+        
+        <div data-id="nav-menu" class="hidden md:flex items-center space-x-8">
+          <button data-id="nav-dashboard" class="nav-item active flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="dashboard">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Dashboard</span>
+          </button>
+          <button data-id="nav-tasks" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="tasks">
+            <i data-lucide="list-todo" class="w-5 h-5"></i>
+            <span>Tasks</span>
+          </button>
+          <button data-id="nav-planner" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="planner">
+            <i data-lucide="calendar" class="w-5 h-5"></i>
+            <span>Planner</span>
+          </button>
+          <button data-id="nav-reminders" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="reminders">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span>Reminders</span>
+          </button>
+        </div>
+        
+        <button data-id="mobile-menu-toggle" class="md:hidden">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div data-id="mobile-menu" class="fixed inset-0 z-40 md:hidden hidden">
+    <div class="absolute inset-0 bg-black/50" data-id="mobile-menu-backdrop"></div>
+    <div class="absolute right-0 top-0 h-full w-64 glass-effect p-6">
+      <div class="flex flex-col space-y-6 mt-16">
+        <button data-id="mobile-nav-dashboard" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="dashboard">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-id="mobile-nav-tasks" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="tasks">
+          <i data-lucide="list-todo" class="w-5 h-5"></i>
+          <span>Tasks</span>
+        </button>
+        <button data-id="mobile-nav-planner" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="planner">
+          <i data-lucide="calendar" class="w-5 h-5"></i>
+          <span>Planner</span>
+        </button>
+        <button data-id="mobile-nav-reminders" class="nav-item flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors" data-tab="reminders">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span>Reminders</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="pt-24 pb-8">
+    <!-- Dashboard Tab -->
+    <div data-id="dashboard-tab" class="tab-content active">
+      <div class="container mx-auto px-6">
+        <!-- Hero Section -->
+        <div data-id="hero-section" class="text-center mb-12">
+          <h1 data-id="hero-title" class="text-5xl md:text-6xl font-bold mb-4 float-animation">
+            Welcome to TaskFlow
+          </h1>
+          <p data-id="hero-subtitle" class="text-xl opacity-90 mb-8">
+            Your intelligent task management companion with 3D elegance
+          </p>
+        </div>
+
+        <!-- Dashboard Cards -->
+        <div data-id="dashboard-cards" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <div data-id="tasks-card" class="card-3d glass-effect rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xl font-semibold">Total Tasks</h3>
+              <i data-lucide="list-todo" class="w-8 h-8 text-blue-400"></i>
+            </div>
+            <div data-id="total-tasks-count" class="text-3xl font-bold text-blue-400">0</div>
+            <p class="text-sm opacity-70">Active tasks</p>
+          </div>
+
+          <div data-id="completed-card" class="card-3d glass-effect rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xl font-semibold">Completed</h3>
+              <i data-lucide="check-circle" class="w-8 h-8 text-green-400"></i>
+            </div>
+            <div data-id="completed-tasks-count" class="text-3xl font-bold text-green-400">0</div>
+            <p class="text-sm opacity-70">Tasks done</p>
+          </div>
+
+          <div data-id="reminders-card" class="card-3d glass-effect rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xl font-semibold">Reminders</h3>
+              <i data-lucide="bell" class="w-8 h-8 text-yellow-400"></i>
+            </div>
+            <div data-id="total-reminders-count" class="text-3xl font-bold text-yellow-400">0</div>
+            <p class="text-sm opacity-70">Active reminders</p>
+          </div>
+        </div>
+
+        <!-- Recent Tasks -->
+        <div data-id="recent-tasks-section" class="card-3d glass-effect rounded-2xl p-6">
+          <h3 data-id="recent-tasks-title" class="text-2xl font-semibold mb-6">Recent Tasks</h3>
+          <div data-id="recent-tasks-list" class="space-y-3">
+            <div data-id="no-tasks-message" class="text-center py-8 opacity-70">
+              <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+              <p>No tasks yet. Create your first task!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Tab -->
+    <div data-id="tasks-tab" class="tab-content hidden">
+      <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+          <h2 data-id="tasks-title" class="text-3xl font-bold mb-4 md:mb-0">Task Management</h2>
+          <button data-id="add-task-btn" class="card-3d bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl font-semibold flex items-center space-x-2">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            <span>Add New Task</span>
+          </button>
+        </div>
+
+        <!-- Task Filters -->
+        <div data-id="task-filters" class="flex flex-wrap gap-4 mb-8">
+          <button data-id="filter-all" class="filter-btn active px-4 py-2 rounded-lg glass-effect" data-filter="all">All</button>
+          <button data-id="filter-pending" class="filter-btn px-4 py-2 rounded-lg glass-effect" data-filter="pending">Pending</button>
+          <button data-id="filter-completed" class="filter-btn px-4 py-2 rounded-lg glass-effect" data-filter="completed">Completed</button>
+          <button data-id="filter-high" class="filter-btn px-4 py-2 rounded-lg glass-effect" data-filter="high">High Priority</button>
+        </div>
+
+        <!-- Tasks List -->
+        <div data-id="tasks-container" class="space-y-4">
+          <div data-id="no-tasks-placeholder" class="text-center py-12">
+            <i data-lucide="clipboard-list" class="w-16 h-16 mx-auto mb-4 opacity-50"></i>
+            <p class="text-xl opacity-70">No tasks found. Create your first task!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Planner Tab -->
+    <div data-id="planner-tab" class="tab-content hidden">
+      <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+          <h2 data-id="planner-title" class="text-3xl font-bold mb-4 md:mb-0">Daily Planner</h2>
+          <div data-id="date-selector" class="flex items-center space-x-4">
+            <button data-id="prev-day" class="card-3d glass-effect p-2 rounded-lg">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <span data-id="current-date" class="text-lg font-semibold px-4 py-2 glass-effect rounded-lg"></span>
+            <button data-id="next-day" class="card-3d glass-effect p-2 rounded-lg">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Time Slots -->
+        <div data-id="time-slots" class="card-3d glass-effect rounded-2xl p-6">
+          <h3 data-id="schedule-title" class="text-xl font-semibold mb-6">Today's Schedule</h3>
+          <div data-id="schedule-grid" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar">
+            <!-- Time slots will be populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reminders Tab -->
+    <div data-id="reminders-tab" class="tab-content hidden">
+      <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+          <h2 data-id="reminders-title" class="text-3xl font-bold mb-4 md:mb-0">Reminders</h2>
+          <button data-id="add-reminder-btn" class="card-3d bg-yellow-600 hover:bg-yellow-700 px-6 py-3 rounded-xl font-semibold flex items-center space-x-2">
+            <i data-lucide="bell-plus" class="w-5 h-5"></i>
+            <span>Add Reminder</span>
+          </button>
+        </div>
+
+        <!-- Reminders List -->
+        <div data-id="reminders-container" class="space-y-4">
+          <div data-id="no-reminders-placeholder" class="text-center py-12">
+            <i data-lucide="bell-off" class="w-16 h-16 mx-auto mb-4 opacity-50"></i>
+            <p class="text-xl opacity-70">No reminders set. Create your first reminder!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Task Modal -->
+  <div data-id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50" data-id="task-modal-backdrop"></div>
+    <div class="relative card-3d glass-effect rounded-2xl p-6 w-full max-w-md">
+      <div class="flex items-center justify-between mb-6">
+        <h3 data-id="task-modal-title" class="text-xl font-semibold">Add New Task</h3>
+        <button data-id="close-task-modal" class="p-2 hover:bg-white/10 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <form data-id="task-form" class="space-y-4">
+        <div>
+          <label data-id="task-title-label" class="block text-sm font-medium mb-2">Task Title</label>
+          <input data-id="task-title-input" type="text" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter task title..." required>
+        </div>
+        
+        <div>
+          <label data-id="task-desc-label" class="block text-sm font-medium mb-2">Description</label>
+          <textarea data-id="task-desc-input" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" rows="3" placeholder="Enter task description..."></textarea>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label data-id="task-priority-label" class="block text-sm font-medium mb-2">Priority</label>
+            <select data-id="task-priority-input" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          
+          <div>
+            <label data-id="task-due-label" class="block text-sm font-medium mb-2">Due Date</label>
+            <input data-id="task-due-input" type="date" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+        </div>
+        
+        <div class="flex justify-end space-x-3 mt-6">
+          <button data-id="cancel-task-btn" type="button" class="px-4 py-2 text-gray-300 hover:text-white">Cancel</button>
+          <button data-id="save-task-btn" type="submit" class="card-3d bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-semibold">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reminder Modal -->
+  <div data-id="reminder-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50" data-id="reminder-modal-backdrop"></div>
+    <div class="relative card-3d glass-effect rounded-2xl p-6 w-full max-w-md">
+      <div class="flex items-center justify-between mb-6">
+        <h3 data-id="reminder-modal-title" class="text-xl font-semibold">Add Reminder</h3>
+        <button data-id="close-reminder-modal" class="p-2 hover:bg-white/10 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <form data-id="reminder-form" class="space-y-4">
+        <div>
+          <label data-id="reminder-title-label" class="block text-sm font-medium mb-2">Reminder Title</label>
+          <input data-id="reminder-title-input" type="text" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent" placeholder="Enter reminder title..." required>
+        </div>
+        
+        <div>
+          <label data-id="reminder-desc-label" class="block text-sm font-medium mb-2">Description</label>
+          <textarea data-id="reminder-desc-input" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent" rows="3" placeholder="Enter reminder description..."></textarea>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label data-id="reminder-date-label" class="block text-sm font-medium mb-2">Date</label>
+            <input data-id="reminder-date-input" type="date" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent" required>
+          </div>
+          
+          <div>
+            <label data-id="reminder-time-label" class="block text-sm font-medium mb-2">Time</label>
+            <input data-id="reminder-time-input" type="time" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent" required>
+          </div>
+        </div>
+        
+        <div class="flex justify-end space-x-3 mt-6">
+          <button data-id="cancel-reminder-btn" type="button" class="px-4 py-2 text-gray-300 hover:text-white">Cancel</button>
+          <button data-id="save-reminder-btn" type="submit" class="card-3d bg-yellow-600 hover:bg-yellow-700 px-6 py-2 rounded-lg font-semibold">Save Reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Badge Component -->
+  <div data-id="badge-container" data-source="components/badge.html"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="scripts/app.js"></script>
+  <script>
+    // Add active nav styling
+    const style = document.createElement('style');
+    style.textContent = `
+      .nav-item.active {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Initialize icons after page load
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
