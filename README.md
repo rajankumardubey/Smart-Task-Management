@@ -126,14 +126,16 @@ This project can be set up using either **Git Clone** or **manual import** in An
 2. Select **File → New → Project from Version Control**
 3. Choose **Git**
 4. Paste the repository URL:
+5. Click **Clone**
+6. Wait for Gradle to sync
+7. Connect an emulator or physical device
+8. Click **Run ▶**
 
 ## 📌 Conclusion
 The Smart Task Management System demonstrates how traditional task and note-taking applications can be enhanced using intelligent logic and analytics. The project emphasizes productivity, usability, and smart decision-making, making it suitable for academic submission and real-world usage.
 
 ## 👨‍💻 Developed By
 **Rajan**
-
-
 
 ## 📜 License
 This project is developed for academic purposes.
